@@ -21,17 +21,20 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Verificar Android SDK
-        run: ls "$ANDROID_HOME/platforms"
-
       - name: Extrair projeto
         run: unzip -o Arena_Football_27_Android_Studio.zip -d projeto
 
+      - name: Corrigir Maven Central
+        working-directory: projeto/ArenaFootball27Android
+        run: |
+          find . -type f \( -name "*.gradle" -o -name "*.gradle.kts" \) -exec sed -i 's|mavenCentral()|maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }|g' {} +
+
       - name: Compilar APK
         working-directory: projeto/ArenaFootball27Android
-        run: gradle assembleDebug --stacktrace
+        run: gradle assembleDebug --no-daemon --max-workers=2
 
       - uses: actions/upload-artifact@v4
         with:
           name: Arena-Football-27-APK
           path: projeto/ArenaFootball27Android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
